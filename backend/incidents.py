@@ -5,7 +5,7 @@ from ipaddress import IPv4Address, IPv4Network
 from fastapi import Depends, HTTPException, APIRouter
 from pydantic import BaseModel, Field, AwareDatetime
 from .core import UPLOAD_MIB
-from .auth import current, editor, database, audit
+from .auth import current, signed_in, DASHBOARD_ROLE, editor, database, audit
 
 router = APIRouter(prefix="/api")
 State = Literal["Open", "Under Investigation", "Resolved", "Closed"]
@@ -55,13 +55,15 @@ def dashboard(
     region: str = "",
     center: int = 0,
     km: int = 500,
-    user=Depends(current),
+    user=Depends(signed_in),
     db=Depends(database),
 ):
     if not 1 <= km <= 20000:
         raise HTTPException(422)
     query = """SELECT id,number,title,ip,target,host,username,category,severity,status,city,country,
       origin,lat,lng,dest_lat,dest_lng,occurred,recorded,revision FROM dashboard WHERE true"""
+    if user["role"] == DASHBOARD_ROLE:
+        query += " AND revision=1 AND id IN (SELECT incident FROM dashboard_samples)"
     args = []
     if region:
         query += " AND ST_Intersects(geo::geometry,(SELECT boundary FROM geographic_regions WHERE name=%s))"
@@ -157,7 +159,16 @@ def update(id: UUID, data: Change, user=Depends(editor), db=Depends(database)):
 
 
 @router.get("/incidents/{id}")
-def detail(id: UUID, user=Depends(current), db=Depends(database)):
+def detail(id: UUID, user=Depends(signed_in), db=Depends(database)):
+    if user["role"] == DASHBOARD_ROLE:
+        sample = db.execute(
+            """SELECT description,source,uncertainty FROM dashboard
+            JOIN dashboard_samples ON incident=id WHERE id=%s AND revision=1""",
+            (id,),
+        ).fetchone()
+        if not sample:
+            raise HTTPException(404)
+        return sample
     row = db.execute(
         "SELECT description,source,uncertainty FROM dashboard WHERE id=%s", (id,)
     ).fetchone()

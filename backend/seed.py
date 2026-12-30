@@ -44,12 +44,20 @@ Buenos Aires,Argentina,-34.6,-58.38
 Seoul,South Korea,37.57,126.98"""
 
 
+def enable_signup(db):
+    if not db.execute("SELECT to_regclass('public.dashboard_samples') AS t").fetchone()[
+        "t"
+    ]:
+        db.execute((ROOT / "db/signup.sql").read_text(encoding="utf8"))
+
+
 def seed():
     rng = random.Random(731)
     now = datetime.now(timezone.utc).replace(microsecond=0)
     with connect(direct=True) as db:
         db.execute("SELECT pg_advisory_xact_lock(731)")
         if db.execute("SELECT to_regclass('public.incidents') AS t").fetchone()["t"]:
+            enable_signup(db)
             return
         for name in ["schema", "history"]:
             db.execute((ROOT / "db" / f"{name}.sql").read_text(encoding="utf8"))
@@ -121,6 +129,7 @@ def seed():
                 rows,
             )
         db.execute("ANALYZE incidents")
+        enable_signup(db)
 
 
 if __name__ == "__main__":
