@@ -43,7 +43,7 @@ export function Tools({
     }
   }
   useEffect(() => {
-    load();
+    if (page !== 10) load();
   }, []);
   if (page === 10)
     return (

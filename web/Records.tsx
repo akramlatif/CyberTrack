@@ -251,7 +251,7 @@ export function Drawer({
   const [detail, set] = useState<any>(),
     [error, fail] = useState(""),
     [busy, wait] = useState(false);
-  const edit = data.user.role !== "Viewer";
+  const edit = ["Administrator", "Security Analyst"].includes(data.user.role);
   function load() {
     if (row)
       api("incidents/" + row.id)
@@ -419,7 +419,10 @@ export function Drawer({
           </form>
         )}
         {error && <p role="alert">{error}</p>}
-        {detail && (
+        {detail && data.user.role === "Dashboard Viewer" && (
+          <p>{detail.description}</p>
+        )}
+        {detail && data.user.role !== "Dashboard Viewer" && (
           <>
             <h3>Evidence</h3>
             <FileList files={detail.files} />
@@ -432,7 +435,9 @@ export function Drawer({
                   name="file"
                   accept=".pdf,.jpg,.jpeg,.png,.log,.txt"
                 />
-                <button disabled={busy}>Upload · {data.uploadMiB ?? 5} MiB max</button>
+                <button disabled={busy}>
+                  Upload · {data.uploadMiB ?? 5} MiB max
+                </button>
               </form>
             )}
             <h3>Version history</h3>

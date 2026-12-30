@@ -54,41 +54,139 @@ function Brand() {
   );
 }
 function Login({ done }: { done: () => void }) {
-  const [err, set] = useState("");
+  const [signup, switchMode] = useState(false);
+  const [username, name] = useState("");
+  const [error, fail] = useState("");
+  const [notice, notify] = useState("");
+  const [busy, wait] = useState(false);
+  function mode(create: boolean) {
+    switchMode(create);
+    fail("");
+    notify("");
+  }
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const fields = new FormData(e.currentTarget);
+    const password = String(fields.get("password"));
+    fail("");
+    notify("");
+    if (signup && password !== fields.get("confirm")) {
+      fail("Passwords do not match. Please confirm your password again.");
+      return;
+    }
+    wait(true);
+    try {
+      const data = await api(signup ? "signup" : "login", {
+        username: username.trim(),
+        password,
+      });
+      if (signup) {
+        name(data.username);
+        mode(false);
+        notify("Account created. Sign in to view the dashboard.");
+      } else {
+        sessionStorage.token = data.token;
+        done();
+      }
+    } catch (e) {
+      fail(
+        e instanceof Error ? e.message : "Unable to connect. Please try again.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
   return (
     <div className="login">
       <article>
         <Brand />
-        <h2>Sign in to your workspace</h2>
-        <p>Geospatial threat intelligence · Synthetic lab</p>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const data = Object.fromEntries(new FormData(e.currentTarget));
-            set("Signing in…");
-            try {
-              sessionStorage.token = (await api("login", data)).token;
-              done();
-            } catch (error) {
-              set(String(error));
-            }
-          }}
-        >
+        <div className="auth-switch" role="group" aria-label="Account access">
+          <button
+            disabled={busy}
+            aria-pressed={!signup}
+            onClick={() => mode(false)}
+          >
+            Sign in
+          </button>
+          <button
+            disabled={busy}
+            aria-pressed={signup}
+            onClick={() => mode(true)}
+          >
+            Sign up
+          </button>
+        </div>
+        <h2>{signup ? "Create your account" : "Sign in to your workspace"}</h2>
+        <p>
+          {signup
+            ? "Get read-only access to the synthetic incident map, charts and reports."
+            : "Geospatial threat intelligence · Synthetic lab"}
+        </p>
+        {notice && (
+          <p className="notice" role="status">
+            {notice}
+          </p>
+        )}
+        <form key={signup ? "signup" : "login"} onSubmit={submit}>
           <label>
             Username
-            <input name="username" autoComplete="username" required />
+            <input
+              name="username"
+              autoComplete="username"
+              value={username}
+              onChange={(e) => name(e.target.value)}
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              minLength={signup ? 3 : 1}
+              maxLength={40}
+              pattern={signup ? "[a-zA-Z0-9_.\\-]+" : undefined}
+              aria-describedby={signup ? "name-hint" : undefined}
+            />
+            {signup && (
+              <small id="name-hint">
+                3–40 letters, numbers, dots, underscores or hyphens.
+              </small>
+            )}
           </label>
           <label>
             Password
             <input
               type="password"
               name="password"
-              autoComplete="current-password"
+              autoComplete={signup ? "new-password" : "current-password"}
+              minLength={signup ? 12 : 1}
+              maxLength={150}
               required
+              aria-describedby={signup ? "password-hint" : undefined}
             />
+            {signup && (
+              <small id="password-hint">Use at least 12 characters.</small>
+            )}
           </label>
-          <button className="primary">Sign in</button>
-          {err && <p role="status">{err}</p>}
+          {signup && (
+            <label>
+              Confirm password
+              <input
+                type="password"
+                name="confirm"
+                autoComplete="new-password"
+                required
+                maxLength={150}
+              />
+            </label>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <button disabled={busy} className="primary">
+            {busy
+              ? signup
+                ? "Creating account…"
+                : "Signing in…"
+              : signup
+                ? "Create account"
+                : "Sign in"}
+          </button>
         </form>
       </article>
     </div>
@@ -231,7 +329,8 @@ function App() {
       <nav>
         <Brand />
         {nav.map(([label, Icon], i) =>
-          i === 9 && user.role !== "Administrator" ? null : (
+          (i === 9 && user.role !== "Administrator") ||
+          (user.role === "Dashboard Viewer" && i > 3 && i !== 10) ? null : (
             <div key={label}>
               {[0, 4, 7].includes(i) && (
                 <small>
@@ -383,7 +482,7 @@ function App() {
                   <SlidersHorizontal size={15} />
                   Filters
                 </button>
-                {user.role !== "Viewer" && (
+                {["Administrator", "Security Analyst"].includes(user.role) && (
                   <button className="primary" onClick={() => open(null)}>
                     <Plus size={16} />
                     New incident

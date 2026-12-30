@@ -607,9 +607,48 @@ form select {
   justify-content: center;
   background: radial-gradient(ellipse at top, #103456, #070e1b 65%);
 }
+.login {
+  overflow: auto;
+  padding-block: 20px;
+}
 .login article {
-  width: min(92%, 390px);
+  flex-shrink: 0;
+  margin-block: auto;
+  width: min(92%, 410px);
   padding: 26px;
+}
+.auth-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--bg);
+  margin-bottom: 22px;
+}
+.auth-switch button {
+  background: transparent;
+  border-color: transparent;
+  font-weight: 600;
+  min-height: 40px;
+}
+.auth-switch button[aria-pressed="true"] {
+  background: #123450;
+  color: var(--cyan);
+  border-color: #20546b;
+}
+.login form button {
+  min-height: 44px;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.login form input {
+  font-size: 16px;
+}
+.login .notice {
+  background: #123738;
+  padding: 10px 14px;
+  border-radius: 7px;
+  color: #71ebc4;
 }
 .login .brand {
   padding: 0;
