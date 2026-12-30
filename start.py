@@ -47,11 +47,11 @@ def main():
         )
     if not (root / "web/dist/index.html").exists():
         sys.exit("Build the dashboard with npm --prefix web run build first.")
-    from api.seed import seed
+    from backend.seed import seed
     import uvicorn
 
     seed()
-    uvicorn.run("api.main:app", host="127.0.0.1", port=port)
+    uvicorn.run("backend.main:app", host="127.0.0.1", port=port)
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ The queue-to-history link is logical across databases. Geographic regions join l
 ## Build order
 
 1. Define relational keys, version intervals and spatial indexes in db/. Seed synthetic events.
-2. Put authorization, parameterized queries and atomic changes in api/.
+2. Put authorization, parameterized queries and atomic changes in backend/.
 3. Render the same filtered records in web/ for the map, charts and detail panels.
 4. Demonstrate evidence storage, point-in-time reads and isolated spatial benchmarks.
 5. Queue writes locally in SQLite and reconcile by operation ID and expected revision.

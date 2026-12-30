@@ -12,3 +12,7 @@ node_modules/
 dist/
 vault/
 *.log
+
+.vercel
+.env*
+!.env.example

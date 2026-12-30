@@ -68,4 +68,4 @@ node web/browser.cjs
 npm.cmd --prefix web run format
 ```
 
-Use Ruff for Python formatting with `ruff format api tests *.py`. This is a localhost teaching application. It returns the lab dataset to the browser for interactive filtering. It has no malware inspection service, live telemetry, arbitrary SQL console or production deployment hardening.
+Use Ruff for Python formatting with `ruff format backend tests *.py`. This is a localhost teaching application. It returns the lab dataset to the browser for interactive filtering. It has no malware inspection service, live telemetry, arbitrary SQL console or production deployment hardening.

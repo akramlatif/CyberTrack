@@ -1,9 +1,9 @@
 from fastapi.testclient import TestClient
 import os
 import uuid
-from api.main import app
-from api.core import connect
-from api.auth import database
+from backend.main import app
+from backend.core import connect
+from backend.auth import database
 import pytest
 
 

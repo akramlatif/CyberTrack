@@ -44,7 +44,7 @@ On this Windows installation with PostgreSQL 17.6 and PostGIS 3.7.0, the API int
 | Sequential scan | 33 | 453.823 ms |
 | GiST bitmap heap scan | 33 | 0.329 ms |
 
-These are single-run measurements. Hardware, cached pages and planner choices affect results. See db/benchmark.sql and api/explorer.py for the generator and queries. Only the temporary table is indexed by the benchmark.
+These are single-run measurements. Hardware, cached pages and planner choices affect results. See db/benchmark.sql and backend/explorer.py for the generator and queries. Only the temporary table is indexed by the benchmark.
 
 ## Demonstration
 

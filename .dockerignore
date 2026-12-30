@@ -3,9 +3,9 @@
 !web/**
 web/node_modules/
 web/dist/
-!api/
-!api/**
-api/__pycache__/
+!backend/
+!backend/**
+backend/__pycache__/
 !db/
 !db/**
 !requirements.txt

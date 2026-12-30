@@ -9,8 +9,8 @@ FROM python:3.14-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd -m lab && mkdir vault && chown lab vault
-COPY api/ api/
+COPY backend/ backend/
 COPY db/ db/
 COPY --from=dashboard /app/web/dist web/dist
 USER lab
-CMD ["sh","-c","python -m api.seed && exec uvicorn api.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh","-c","python -m backend.seed && exec uvicorn backend.main:app --host 0.0.0.0 --port 8000"]
