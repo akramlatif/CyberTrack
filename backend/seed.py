@@ -47,7 +47,7 @@ Seoul,South Korea,37.57,126.98"""
 def seed():
     rng = random.Random(731)
     now = datetime.now(timezone.utc).replace(microsecond=0)
-    with connect() as db:
+    with connect(direct=True) as db:
         db.execute("SELECT pg_advisory_xact_lock(731)")
         if db.execute("SELECT to_regclass('public.incidents') AS t").fetchone()["t"]:
             return

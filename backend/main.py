@@ -4,7 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 import psycopg
 from . import auth, incidents, explorer, vault
-from .core import ROOT
+from .core import ROOT, HOSTED
 
 app = FastAPI(title="CyberTrack · Synthetic lab")
 for module in [auth, incidents, explorer, vault]:
@@ -29,5 +29,5 @@ async def limit(request, call_next):
     return response
 
 
-if (ROOT / "web/dist").exists():
+if not HOSTED and (ROOT / "web/dist").exists():
     app.mount("/", StaticFiles(directory=ROOT / "web/dist", html=True))

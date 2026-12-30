@@ -4,7 +4,7 @@ import hashlib, re
 from fastapi import APIRouter, Depends, UploadFile, HTTPException, Response
 from PIL import Image
 from .auth import database, editor, current, audit
-from .core import ROOT
+from .core import ROOT, HOSTED, UPLOAD_MIB
 
 router = APIRouter(prefix="/api")
 vault = ROOT / "vault"
@@ -22,9 +22,10 @@ def upload(
 ):
     if not db.execute("SELECT 1 FROM incidents WHERE id=%s", (incident,)).fetchone():
         raise HTTPException(404)
-    raw = file.file.read(5242881)
-    if not 0 < len(raw) <= 5242880:
-        raise HTTPException(413, "Limit 5 MiB")
+    limit = UPLOAD_MIB * 1024 * 1024
+    raw = file.file.read(limit + 1)
+    if not 0 < len(raw) <= limit:
+        raise HTTPException(413, f"Limit {UPLOAD_MIB} MiB")
     filename = re.sub("[^a-zA-Z0-9_.-]", "_", file.filename or "")[-100:].lstrip(".")
     ext = filename.split(".")[-1].lower()
     mime = {
@@ -55,7 +56,7 @@ def upload(
         raise HTTPException(422, "Expected PNG, JPEG, PDF or UTF-8 log")
     uid = uuid4()
     digest = hashlib.sha256(raw).hexdigest()
-    small = len(raw) <= 262144
+    inline = HOSTED or len(raw) <= 262144
     db.execute(
         "INSERT INTO evidence(id,incident,uploader,filename,mime,bytes,sha256,content) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
         (
@@ -66,11 +67,11 @@ def upload(
             mime,
             len(raw),
             digest,
-            raw if small else None,
+            raw if inline else None,
         ),
     )
     audit(db, user, "Attached evidence", incident)
-    if not small:
+    if not inline:
         vault.mkdir(exist_ok=True, mode=0o700)
         with (vault / str(uid)).open("xb") as out:
             out.write(raw)

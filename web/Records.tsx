@@ -432,7 +432,7 @@ export function Drawer({
                   name="file"
                   accept=".pdf,.jpg,.jpeg,.png,.log,.txt"
                 />
-                <button disabled={busy}>Upload · 5 MiB max</button>
+                <button disabled={busy}>Upload · {data.uploadMiB ?? 5} MiB max</button>
               </form>
             )}
             <h3>Version history</h3>

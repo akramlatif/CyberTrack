@@ -4,6 +4,7 @@ from typing import Literal
 from ipaddress import IPv4Address, IPv4Network
 from fastapi import Depends, HTTPException, APIRouter
 from pydantic import BaseModel, Field, AwareDatetime
+from .core import UPLOAD_MIB
 from .auth import current, editor, database, audit
 
 router = APIRouter(prefix="/api")
@@ -82,6 +83,7 @@ def dashboard(
             for r in db.execute("SELECT name FROM incident_categories ORDER BY name")
         ],
         regions=[r["name"] for r in db.execute("SELECT name FROM geographic_regions")],
+        uploadMiB=UPLOAD_MIB,
         version=db.execute("SELECT postgis_lib_version() AS v").fetchone()["v"],
         last=db.execute(
             "SELECT max(at) AS t FROM sync_history WHERE actor=%s", (user["id"],)

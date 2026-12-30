@@ -34,6 +34,7 @@ export type Data = {
   devices: { id: number; name: string; ip: string }[];
   user: { username: string; role: string };
   version: string;
+  uploadMiB: number;
   last: string | null;
 };
 export const colors: Record<string, string> = {

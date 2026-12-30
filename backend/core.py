@@ -10,7 +10,16 @@ load_dotenv(ROOT / ".env")
 passwords = PasswordHasher()
 
 
-def connect():
+HOSTED = os.getenv("VERCEL") == "1"
+UPLOAD_MIB = 4 if HOSTED else 5
+
+
+def connect(*, direct=False):
     return psycopg.connect(
-        os.environ["DATABASE_URL"], row_factory=dict_row, options="-c timezone=UTC"
+        (os.getenv("DATABASE_URL_UNPOOLED") if direct else None)
+        or os.environ["DATABASE_URL"],
+        row_factory=dict_row,
+        connect_timeout=12,
+        prepare_threshold=None,
+        **({} if HOSTED else {"options": "-c timezone=UTC"}),
     )
