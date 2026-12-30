@@ -6,6 +6,8 @@
 |---|---|
 | roles | Role name, referenced by users. |
 | users | UUID, unique username, Argon2 hash, role. |
+| dashboard_samples | Original seed incident UUIDs. Only untouched first revisions are visible to self-registered users. |
+| signup_limits | Keyed hash of client address, window start and attempt count. Expired windows are removed during registration. |
 | devices | Serial ID, lab host name and destination inet address. |
 | incident_categories | Classification name shared by reports. |
 | ip_locations | City and country, EPSG 4326 point, attribution and uncertainty. Synthetic assignments are independent of IP addresses. |

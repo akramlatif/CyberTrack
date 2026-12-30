@@ -2,17 +2,19 @@
 
 **[Open CyberTrack on Vercel](https://cybertrack-lilac.vercel.app/)** · [Hosted API documentation](https://cybertrack-lilac.vercel.app/docs)
 
-The hosted dashboard requires a CyberTrack account. It uses a separate Neon PostgreSQL database with PostGIS. Ask the project owner for access. Local passwords and offline reports stay separate.
+Open the dashboard and select **Sign up**. Choose a username of 3–40 letters, numbers, dots, underscores or hyphens and a password of at least 12 characters. Confirm your password and select **Create account**, then sign in. New usernames are stored in lowercase.
+
+Dashboard Viewers can explore the original synthetic incidents, filter the map, review analytics and export sample reports. New reports, edited incidents, evidence, account records and workspace logs stay private. Contact an administrator for workspace access. The hosted app uses a separate Neon PostgreSQL database with PostGIS. Local accounts and offline reports stay separate.
 
 A local geospatial incident lab for Advanced Database Systems. All incidents are synthetic. No threat feeds, external tile requests or live IP lookups are used.
 
 ![Synthetic CyberTrack overview](docs/overview.png)
 
-[Mobile view](docs/mobile.png) · [Architecture and ER diagram](docs/design.md) · [Dictionary, queries, benchmark and demonstration](docs/database.md)
+[Sign-up screen](docs/signup.png) · [Mobile view](docs/mobile.png) · [Architecture and ER diagram](docs/design.md) · [Dictionary, queries, benchmark and demonstration](docs/database.md)
 
 ## Vercel deployment
 
-Deploy from the repository root. The production build serves the React dashboard from web/dist and routes API requests to api/index.py. Connect Neon with DATABASE_URL and DATABASE_URL_UNPOOLED. Set JWT_SECRET, ADMIN_PASSWORD, ANALYST_PASSWORD and VIEWER_PASSWORD as private production variables. Use separate random values of at least 32 characters each. The first login request initializes an empty database with synthetic records. Changing environment values later does not reset account passwords.
+Deploy from the repository root. The production build serves the React dashboard from web/dist and routes API requests to api/index.py. Connect Neon with DATABASE_URL and DATABASE_URL_UNPOOLED. Set JWT_SECRET, ADMIN_PASSWORD, ANALYST_PASSWORD and VIEWER_PASSWORD as private production variables. Use separate random values of at least 32 characters each. The first login or sign-up request initializes an empty database with synthetic records. Changing environment values later does not reset account passwords.
 
 Hosted evidence is stored in PostgreSQL with a 4 MiB file limit. The local version supports 5 MiB and stores large files under vault/. Use only synthetic training data on both installations.
 
@@ -77,5 +79,7 @@ npm.cmd --prefix web run build
 node web/browser.cjs
 npm.cmd --prefix web run format
 ```
+
+Run `node web/signup.cjs` against a local test installation to verify registration through logout. It creates one random dashboard account. The signup endpoint allows ten attempts per client address per ten minutes. Start existing installations with start.py or run `python -m backend.seed` to apply the registration schema without reseeding incidents.
 
 Use Ruff for Python formatting with `ruff format backend tests *.py`. This is a teaching application. It returns the lab dataset to the browser for interactive filtering. It has no malware inspection service, live telemetry, arbitrary SQL console or production deployment hardening.
