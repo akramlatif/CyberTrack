@@ -25,6 +25,73 @@ def login(c, name="analyst"):
     c.headers["Authorization"] = "Bearer " + response.json()["token"]
 
 
+def test_public_signup(client):
+    c = client
+    db = app.dependency_overrides[database]()
+    names = ["new_" + uuid.uuid4().hex for _ in range(2)]
+    password = uuid.uuid4().hex
+    data = dict(username=names[0], password=password)
+    for invalid in [
+        dict(role="Administrator"),
+        dict(username="bad user"),
+        dict(password="short"),
+        dict(password=" " * 12),
+    ]:
+        assert c.post("/api/signup", json={**data, **invalid}).status_code == 422
+    for name in names:
+        r = c.post("/api/signup", json={**data, "username": name.upper()})
+        assert r.status_code == 201 and r.json() == {"username": name}
+        assert (
+            db.execute("SELECT password_hash FROM users WHERE username=%s", (name,))
+            .fetchone()["password_hash"]
+            .startswith("$argon2")
+        )
+    assert c.post("/api/signup", json=data).status_code == 409
+    assert c.post("/api/signup", json={**data, "username": "ADMIN"}).status_code == 409
+    assert c.post("/api/login", json={**data, "password": "wrong"}).status_code == 401
+    ids = set()
+    for name in names:
+        r = c.post("/api/login", json={**data, "username": name.upper()})
+        c.headers["Authorization"] = "Bearer " + r.json()["token"]
+        dashboard = c.get("/api/dashboard").json()
+        ids.add(dashboard["user"]["id"])
+        assert dashboard["user"]["role"] == "Dashboard Viewer"
+        sample = dashboard["rows"][0]["id"]
+        assert set(c.get("/api/incidents/" + sample).json()) == {
+            "description",
+            "source",
+            "uncertainty",
+        }
+        for path in [
+            "/api/users",
+            "/api/activity",
+            "/api/files",
+            "/api/files/" + str(uuid.uuid4()),
+            "/api/explore?name=Tables",
+            "/api/benchmark",
+        ]:
+            assert c.get(path).status_code == 403
+        assert c.post("/api/incidents", json={}).status_code == 403
+        assert c.post("/api/users", json=data).status_code == 403
+    assert len(ids) == 2
+    db.execute(
+        "UPDATE incidents SET description='Private revision', revision=revision+1 WHERE id=%s",
+        (sample,),
+    )
+    assert c.get("/api/incidents/" + sample).status_code == 404
+    assert sample not in {r["id"] for r in c.get("/api/dashboard").json()["rows"]}
+
+
+def test_signup_quota(client):
+    db = app.dependency_overrides[database]()
+    data = dict(username="admin", password=uuid.uuid4().hex)
+    assert client.post("/api/signup", json=data).status_code == 409
+    db.execute("UPDATE signup_limits SET attempts=10")
+    assert client.post("/api/signup", json=data).status_code == 429
+    db.execute("UPDATE signup_limits SET started=now()-interval '11 minutes'")
+    assert client.post("/api/signup", json=data).status_code == 409
+
+
 def test_roles(client):
     c = client
     assert c.get("/api/dashboard").status_code in [401, 403]
