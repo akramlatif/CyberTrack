@@ -43,34 +43,85 @@ Lima,Peru,-12.05,-77.04
 Buenos Aires,Argentina,-34.6,-58.38
 Seoul,South Korea,37.57,126.98"""
 
+
 def seed():
-    rng=random.Random(731)
-    now=datetime.now(timezone.utc).replace(microsecond=0)
+    rng = random.Random(731)
+    now = datetime.now(timezone.utc).replace(microsecond=0)
     with connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(731)")
-        if db.execute("SELECT to_regclass('public.incidents') AS t").fetchone()['t']:
+        if db.execute("SELECT to_regclass('public.incidents') AS t").fetchone()["t"]:
             return
-        for name in ['schema','history']:
-            db.execute((ROOT/'db'/f'{name}.sql').read_text(encoding='utf8'))
-        for name,role in [('admin','Administrator'),('analyst','Security Analyst'),('viewer','Viewer')]:
-            password=os.environ[name.upper()+'_PASSWORD']
-            if len(password)<12: raise ValueError('Set passwords of at least 12 characters')
-            db.execute('INSERT INTO users(username,password_hash,role) VALUES (%s,%s,%s)',(name,passwords.hash(password),role))
+        for name in ["schema", "history"]:
+            db.execute((ROOT / "db" / f"{name}.sql").read_text(encoding="utf8"))
+        for name, role in [
+            ("admin", "Administrator"),
+            ("analyst", "Security Analyst"),
+            ("viewer", "Viewer"),
+        ]:
+            password = os.environ[name.upper() + "_PASSWORD"]
+            if len(password) < 12:
+                raise ValueError("Set passwords of at least 12 characters")
+            db.execute(
+                "INSERT INTO users(username,password_hash,role) VALUES (%s,%s,%s)",
+                (name, passwords.hash(password), role),
+            )
         for row in cities.splitlines():
-            city,country,lat,lng=row.split(',')
-            db.execute('INSERT INTO ip_locations(city,country,point) VALUES (%s,%s,ST_SetSRID(ST_Point(%s,%s),4326))',(city,country,float(lng),float(lat)))
-        for i in range(1,7):
-            db.execute('INSERT INTO devices(name,address) VALUES(%s,%s)',(f'LAB-{i:02}',f'203.0.113.{i}'))
-        analyst=db.execute("SELECT id FROM users WHERE username='analyst'").fetchone()['id']
-        categories=[r['name'] for r in db.execute('SELECT name FROM incident_categories ORDER BY name')]
+            city, country, lat, lng = row.split(",")
+            db.execute(
+                "INSERT INTO ip_locations(city,country,point) VALUES (%s,%s,ST_SetSRID(ST_Point(%s,%s),4326))",
+                (city, country, float(lng), float(lat)),
+            )
+        for i in range(1, 7):
+            db.execute(
+                "INSERT INTO devices(name,address) VALUES(%s,%s)",
+                (f"LAB-{i:02}", f"203.0.113.{i}"),
+            )
+        analyst = db.execute(
+            "SELECT id FROM users WHERE username='analyst'"
+        ).fetchone()["id"]
+        categories = [
+            r["name"]
+            for r in db.execute("SELECT name FROM incident_categories ORDER BY name")
+        ]
         with db.cursor() as cur:
-            rows=[]
+            rows = []
             for _ in range(1440):
-                occurred=now-timedelta(seconds=rng.randint(90,30*86400))
-                place=rng.choice(list(range(1,41))+[1,2,3,4,10,17,28]*2)
-                category=rng.choices(categories,[12,10,22,18,30,8])[0]
-                device=rng.randint(1,6)
-                rows.append((category+f' · LAB-{device:02}','Simulated training event',f'198.51.100.{rng.randint(1,254)}',device,place,[10,28,9,2,12,21][device-1],category,rng.choices(['Critical','High','Medium','Low'],[9,24,42,25])[0],rng.choice(['Open','Under Investigation','Resolved','Resolved','Closed']),analyst,occurred,occurred+timedelta(seconds=25)))
-            cur.executemany('INSERT INTO incidents(title,description,src,device,origin,destination,category,severity,status,analyst,occurred,recorded) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',rows)
-        db.execute('ANALYZE incidents')
-if __name__=='__main__': seed()
+                occurred = now - timedelta(seconds=rng.randint(90, 30 * 86400))
+                place = rng.choice(list(range(1, 41)) + [1, 2, 3, 4, 10, 17, 28] * 2)
+                category = rng.choices(categories, [12, 10, 22, 18, 30, 8])[0]
+                device = rng.randint(1, 6)
+                rows.append(
+                    (
+                        category + f" · LAB-{device:02}",
+                        "Simulated training event",
+                        f"198.51.100.{rng.randint(1, 254)}",
+                        device,
+                        place,
+                        [10, 28, 9, 2, 12, 21][device - 1],
+                        category,
+                        rng.choices(
+                            ["Critical", "High", "Medium", "Low"], [9, 24, 42, 25]
+                        )[0],
+                        rng.choice(
+                            [
+                                "Open",
+                                "Under Investigation",
+                                "Resolved",
+                                "Resolved",
+                                "Closed",
+                            ]
+                        ),
+                        analyst,
+                        occurred,
+                        occurred + timedelta(seconds=25),
+                    )
+                )
+            cur.executemany(
+                "INSERT INTO incidents(title,description,src,device,origin,destination,category,severity,status,analyst,occurred,recorded) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                rows,
+            )
+        db.execute("ANALYZE incidents")
+
+
+if __name__ == "__main__":
+    seed()

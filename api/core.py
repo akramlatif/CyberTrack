@@ -8,5 +8,9 @@ from argon2 import PasswordHasher
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 passwords = PasswordHasher()
+
+
 def connect():
-    return psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row,options="-c timezone=UTC")
+    return psycopg.connect(
+        os.environ["DATABASE_URL"], row_factory=dict_row, options="-c timezone=UTC"
+    )

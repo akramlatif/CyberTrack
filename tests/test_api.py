@@ -6,59 +6,102 @@ from api.core import connect
 from api.auth import database
 import pytest
 
+
 @pytest.fixture
 def client():
     with connect() as db:
-        app.dependency_overrides[database]=lambda:db
+        app.dependency_overrides[database] = lambda: db
         with TestClient(app) as c:
             yield c
         app.dependency_overrides.clear()
         db.rollback()
 
-def login(c,name='analyst'):
-    response=c.post('/api/login',json={'username':name,'password':os.environ[name.upper()+'_PASSWORD']})
-    c.headers['Authorization']='Bearer '+response.json()['token']
+
+def login(c, name="analyst"):
+    response = c.post(
+        "/api/login",
+        json={"username": name, "password": os.environ[name.upper() + "_PASSWORD"]},
+    )
+    c.headers["Authorization"] = "Bearer " + response.json()["token"]
+
 
 def test_roles(client):
-    c=client
-    assert c.get('/api/dashboard').status_code in [401,403]
-    login(c,'viewer')
-    assert c.get('/api/users').status_code==403
-    assert c.get('/api/benchmark').status_code==403
-    assert c.post('/api/incidents',json={}).status_code==403
-    login(c,'admin')
-    assert len(c.get('/api/users').json())>=3
+    c = client
+    assert c.get("/api/dashboard").status_code in [401, 403]
+    login(c, "viewer")
+    assert c.get("/api/users").status_code == 403
+    assert c.get("/api/benchmark").status_code == 403
+    assert c.post("/api/incidents", json={}).status_code == 403
+    login(c, "admin")
+    assert len(c.get("/api/users").json()) >= 3
+
 
 def test_geo(client):
-    c=client
+    c = client
     login(c)
-    assert len(c.get('/api/dashboard').json()['rows'])>=1000
-    assert {r['city'] for r in c.get('/api/dashboard?center=2&km=5').json()['rows']}=={'Lahore'}
-    assert c.get('/api/dashboard?region=South%20Asia%20window').json()['rows']
-    for name in ['Nearest','Routes','Regions','As of','Tables','Relations']:
-        assert c.get('/api/explore',params={'name':name}).json()['rows']
-    assert c.get('/api/explore?name=DROP').status_code==404
-    plans=c.get('/api/benchmark').json()['rows']
+    assert len(c.get("/api/dashboard").json()["rows"]) >= 1000
+    assert {
+        r["city"] for r in c.get("/api/dashboard?center=2&km=5").json()["rows"]
+    } == {"Lahore"}
+    assert c.get("/api/dashboard?region=South%20Asia%20window").json()["rows"]
+    for name in ["Nearest", "Routes", "Regions", "As of", "Tables", "Relations"]:
+        assert c.get("/api/explore", params={"name": name}).json()["rows"]
+    assert c.get("/api/explore?name=DROP").status_code == 404
+    plans = c.get("/api/benchmark").json()["rows"]
     print(plans)
-    assert plans[0]['matches']==plans[1]['matches']>0
+    assert plans[0]["matches"] == plans[1]["matches"] > 0
+
 
 def test_report(client):
-    c=client
+    c = client
     login(c)
-    payload=dict(operation=str(uuid.uuid4()),title='Synthetic test',src='192.0.2.1',device=1,origin=2,category='Phishing',severity='High',occurred='2026-01-02T00:00:00Z')
-    uid=c.post('/api/incidents',json=payload).json()['incident']
-    assert c.post('/api/incidents',json=payload).json()['incident']==uid
-    path='/api/incidents/'+uid
-    before=c.get(path).json()['versions'][0]['recorded']
-    change=dict(operation=str(uuid.uuid4()),revision=1,status='Resolved',description='Test',effective='2026-02-02T00:00:00Z')
-    assert c.patch(path,json=change).json()['result']=='Updated'
-    assert c.patch(path,json={**change,'operation':str(uuid.uuid4())}).json()['result']=='Conflict'
-    detail=c.get(path).json()
-    assert [r['status'] for r in detail['versions']]==['Resolved','Open']
-    db=app.dependency_overrides[database]()
-    for valid,known,status in [('2026-01-10',None,'Open'),('2026-02-10',before,'Open'),('2026-02-10',None,'Resolved')]:
-        assert db.execute("SELECT snapshot->>'status' s FROM incident_versions WHERE incident=%s AND valid @> %s::timestamptz AND system_time @> coalesce(%s::timestamptz,clock_timestamp())",(uid,valid,known)).fetchone()['s']==status
-    assert c.post('/api/files/'+uid,files={'file':('bad.png',b'bad')}).status_code==422
-    fid=c.post('/api/files/'+uid,files={'file':('../a.log',b'example')}).json()['id']
-    assert c.get('/api/files/'+fid).content==b'example'
-    assert c.get('/api/activity').json()['history']
+    payload = dict(
+        operation=str(uuid.uuid4()),
+        title="Synthetic test",
+        src="192.0.2.1",
+        device=1,
+        origin=2,
+        category="Phishing",
+        severity="High",
+        occurred="2026-01-02T00:00:00Z",
+    )
+    uid = c.post("/api/incidents", json=payload).json()["incident"]
+    assert c.post("/api/incidents", json=payload).json()["incident"] == uid
+    path = "/api/incidents/" + uid
+    before = c.get(path).json()["versions"][0]["recorded"]
+    change = dict(
+        operation=str(uuid.uuid4()),
+        revision=1,
+        status="Resolved",
+        description="Test",
+        effective="2026-02-02T00:00:00Z",
+    )
+    assert c.patch(path, json=change).json()["result"] == "Updated"
+    assert (
+        c.patch(path, json={**change, "operation": str(uuid.uuid4())}).json()["result"]
+        == "Conflict"
+    )
+    detail = c.get(path).json()
+    assert [r["status"] for r in detail["versions"]] == ["Resolved", "Open"]
+    db = app.dependency_overrides[database]()
+    for valid, known, status in [
+        ("2026-01-10", None, "Open"),
+        ("2026-02-10", before, "Open"),
+        ("2026-02-10", None, "Resolved"),
+    ]:
+        assert (
+            db.execute(
+                "SELECT snapshot->>'status' s FROM incident_versions WHERE incident=%s AND valid @> %s::timestamptz AND system_time @> coalesce(%s::timestamptz,clock_timestamp())",
+                (uid, valid, known),
+            ).fetchone()["s"]
+            == status
+        )
+    assert (
+        c.post("/api/files/" + uid, files={"file": ("bad.png", b"bad")}).status_code
+        == 422
+    )
+    fid = c.post("/api/files/" + uid, files={"file": ("../a.log", b"example")}).json()[
+        "id"
+    ]
+    assert c.get("/api/files/" + fid).content == b"example"
+    assert c.get("/api/activity").json()["history"]
