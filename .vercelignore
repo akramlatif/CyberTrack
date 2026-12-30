@@ -1,0 +1,17 @@
+.env*
+.local/
+.venv/
+.pytest_cache/
+.ruff_cache/
+**/__pycache__/
+**/*.pyc
+**/node_modules/
+web/dist/
+references/
+vault/
+*.md
+*.log
+*.sqlite*
+tests/
+docs/
+web/browser.cjs
