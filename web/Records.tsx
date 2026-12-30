@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { api, Row, Data, time, colors, states } from "./data";
 import { X, Download } from "lucide-react";
 
@@ -76,6 +77,17 @@ export function Records({
 }) {
   const [page, set] = useState(0);
   const p = Math.min(page, Math.max(0, Math.ceil(rows.length / 12) - 1));
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    const before = () => flushSync(() => setPrinting(true));
+    const after = () => setPrinting(false);
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, []);
   function csv() {
     const lines = [
       [
@@ -148,7 +160,10 @@ export function Records({
               </tr>
             </thead>
             <tbody>
-              {rows.slice(p * 12, p * 12 + (brief ? 5 : 12)).map((r) => (
+              {(printing
+                ? rows
+                : rows.slice(p * 12, p * 12 + (brief ? 5 : 12))
+              ).map((r) => (
                 <tr key={r.id} onClick={() => select(r)}>
                   <td>CT-{r.number}</td>
                   <td>

@@ -757,6 +757,30 @@ form select {
   }
 }
 @media print {
+  .records {
+    break-inside: auto;
+    overflow: visible;
+  }
+  .records footer {
+    display: none;
+  }
+  .records tr {
+    break-inside: avoid;
+  }
+  .records td button {
+    display: block;
+    white-space: normal;
+    max-width: 130px;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  main {
+    display: block;
+  }
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
   nav,
   header,
   .controls,
