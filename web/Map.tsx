@@ -7,7 +7,27 @@ import { feature } from "topojson-client";
 import { colors, Row } from "./data";
 import { Crosshair, Minus, Plus, Route } from "lucide-react";
 
-const countries = feature(world as any, world.objects.countries as any);
+const countries = feature(
+  world as any,
+  world.objects.countries as any,
+) as unknown as GeoJSON.FeatureCollection<
+  GeoJSON.Polygon | GeoJSON.MultiPolygon
+>;
+// Restore the eastern copy of the shared ±180° seam before planar projection.
+for (const { geometry } of countries.features) {
+  const polygons =
+    geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+  for (const polygon of polygons)
+    for (const ring of polygon) {
+      if (
+        ring.some(([x]) => x > 170) &&
+        ring.some(([x]) => x < -170) &&
+        !ring.some(([, y]) => y < -60)
+      ) {
+        for (const point of ring) if (point[0] < 0) point[0] += 360;
+      }
+    }
+}
 function fit(map: L.Map) {
   map.fitBounds(
     [
