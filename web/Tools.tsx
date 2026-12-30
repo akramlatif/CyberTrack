@@ -86,6 +86,7 @@ export function Tools({
                 {[
                   "Tables",
                   "Relations",
+                  "Weekly comparison",
                   "As of",
                   "Nearest",
                   "Regions",

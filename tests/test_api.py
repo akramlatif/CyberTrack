@@ -44,7 +44,15 @@ def test_geo(client):
         r["city"] for r in c.get("/api/dashboard?center=2&km=5").json()["rows"]
     } == {"Lahore"}
     assert c.get("/api/dashboard?region=South%20Asia%20window").json()["rows"]
-    for name in ["Nearest", "Routes", "Regions", "As of", "Tables", "Relations"]:
+    for name in [
+        "Weekly comparison",
+        "Nearest",
+        "Routes",
+        "Regions",
+        "As of",
+        "Tables",
+        "Relations",
+    ]:
         assert c.get("/api/explore", params={"name": name}).json()["rows"]
     assert c.get("/api/explore?name=DROP").status_code == 404
     plans = c.get("/api/benchmark").json()["rows"]

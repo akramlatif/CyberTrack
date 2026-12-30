@@ -7,6 +7,10 @@ from .core import ROOT
 
 router = APIRouter(prefix="/api")
 queries = {
+    "Weekly comparison": """WITH weeks AS (
+ SELECT date_trunc('week',occurred) AS week,count(*) incidents FROM incidents GROUP BY 1)
+ SELECT week,incidents,incidents-lag(incidents) OVER (ORDER BY week) AS change
+ FROM weeks ORDER BY week DESC""",
     "Relations": """SELECT category,username,count(*) AS incidents,
  count(*) FILTER(WHERE status IN ('Resolved','Closed')) AS finished
  FROM dashboard GROUP BY category,username ORDER BY incidents DESC""",
