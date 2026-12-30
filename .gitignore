@@ -1,0 +1,14 @@
+/CyberTrack_Complete_Development_Prompt.md
+/references/
+.env
+.local/
+.venv/
+__pycache__/
+*.pyc
+*.sqlite*
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+vault/
+*.log
