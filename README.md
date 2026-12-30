@@ -1,10 +1,20 @@
 # CyberTrack
 
+**[Open CyberTrack on Vercel](https://cybertrack-lilac.vercel.app/)** · [Hosted API documentation](https://cybertrack-lilac.vercel.app/docs)
+
+The hosted dashboard requires a CyberTrack account. It uses a separate Neon PostgreSQL database with PostGIS. Ask the project owner for access. Local passwords and offline reports stay separate.
+
 A local geospatial incident lab for Advanced Database Systems. All incidents are synthetic. No threat feeds, external tile requests or live IP lookups are used.
 
 ![Synthetic CyberTrack overview](docs/overview.png)
 
 [Mobile view](docs/mobile.png) · [Architecture and ER diagram](docs/design.md) · [Dictionary, queries, benchmark and demonstration](docs/database.md)
+
+## Vercel deployment
+
+Deploy from the repository root. The production build serves the React dashboard from web/dist and routes API requests to api/index.py. Connect Neon with DATABASE_URL and DATABASE_URL_UNPOOLED. Set JWT_SECRET, ADMIN_PASSWORD, ANALYST_PASSWORD and VIEWER_PASSWORD as private production variables. Use separate random values of at least 32 characters each. The first login request initializes an empty database with synthetic records. Changing environment values later does not reset account passwords.
+
+Hosted evidence is stored in PostgreSQL with a 4 MiB file limit. The local version supports 5 MiB and stores large files under vault/. Use only synthetic training data on both installations.
 
 ## Start an existing Windows installation
 
@@ -68,4 +78,4 @@ node web/browser.cjs
 npm.cmd --prefix web run format
 ```
 
-Use Ruff for Python formatting with `ruff format backend tests *.py`. This is a localhost teaching application. It returns the lab dataset to the browser for interactive filtering. It has no malware inspection service, live telemetry, arbitrary SQL console or production deployment hardening.
+Use Ruff for Python formatting with `ruff format backend tests *.py`. This is a teaching application. It returns the lab dataset to the browser for interactive filtering. It has no malware inspection service, live telemetry, arbitrary SQL console or production deployment hardening.
