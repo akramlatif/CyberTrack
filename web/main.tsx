@@ -132,7 +132,9 @@ function App() {
         new URLSearchParams({
           region: f.region,
           center: f.center || "0",
-          km: f.km || "500",
+          km: String(
+            Math.max(1, Math.min(20000, Math.round(Number(f.km) || 500))),
+          ),
         }),
     )
       .then((d) => {
@@ -425,7 +427,10 @@ function App() {
                     min="1"
                     max="20000"
                     value={f.km}
-                    onChange={(e) => change("km", e.target.value)}
+                    onChange={(e) => {
+                      if (!e.target.value || e.target.validity.valid)
+                        change("km", e.target.value);
+                    }}
                   />
                 </label>
               )}
