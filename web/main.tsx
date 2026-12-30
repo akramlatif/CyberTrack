@@ -27,8 +27,8 @@ import { Drawer, Records } from "./Records";
 import { Atlas } from "./Map";
 import { Overview } from "./Charts";
 import { Tools } from "./Tools";
-import "@fontsource-variable/inter/latin.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource/ibm-plex-mono/400.css";
 import "./style.css";
 const nav: [string, typeof Shield][] = [
   ["Overview", LayoutDashboard],
