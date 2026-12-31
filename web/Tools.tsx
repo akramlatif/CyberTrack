@@ -58,7 +58,7 @@ export function Tools({
               document.body.dataset.motion = localStorage.motion;
             }}
           />{" "}
-          Reduce route motion
+          Reduce map motion
         </label>
         <p>
           UTC timestamps · Synthetic IP locations are illustrative and cannot
