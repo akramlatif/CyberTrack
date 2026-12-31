@@ -13,16 +13,51 @@ process.loadEnvFile(resolve(__dirname, "../.env"));
       errors.push(e.message);
       console.log(e.message);
     });
-    page.setDefaultTimeout(15000);
+    page.setDefaultTimeout(45000);
     await page.goto("http://127.0.0.1:8000/");
     await page.fill("[name=username]", "analyst");
     await page.fill("[name=password]", process.env.ANALYST_PASSWORD);
     await page.click("button.primary");
-    await page.waitForSelector(".leaflet-marker-icon");
-    await page.waitForTimeout(700);
+    const globe = page.locator(".cosmic canvas").first();
+    await globe.waitFor();
+    await page.waitForFunction(
+      () => document.querySelector(".cosmic canvas").width !== 300,
+    );
     const shot = async (name) =>
       page.screenshot({ path: resolve(__dirname, "../docs/" + name + ".png") });
     await shot("overview");
+    const effects = page.locator(".cosmic canvas").last();
+    await page.getByRole("button", { name: "Toggle routes" }).click();
+    assert.equal(
+      await page
+        .locator('[aria-label="Toggle routes"]')
+        .getAttribute("aria-pressed"),
+      "false",
+    );
+    await page.getByRole("button", { name: "Toggle routes" }).click();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.waitForSelector('[aria-label="Auto rotate"]:disabled');
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await effects.scrollIntoViewIfNeeded();
+    await effects.focus();
+    const snapshot = () => globe.evaluate((c) => c.toDataURL());
+    const before = await snapshot();
+    await effects.press("ArrowRight");
+    await page.waitForTimeout(250);
+    assert.notEqual(await snapshot(), before);
+    await page.getByRole("button", { name: "Reset world view" }).click();
+    await page.waitForTimeout(250);
+    assert.equal(await snapshot(), before);
+    const box = await globe.boundingBox();
+    await page.mouse.move(box.x + 80, box.y + 110);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 170, box.y + 120, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+    assert.notEqual(await snapshot(), before);
+    await page.getByRole("button", { name: "Flat map" }).click();
+    await page.waitForSelector(".leaflet-marker-icon");
+    await page.waitForTimeout(700);
     assert(
       await page.evaluate(() =>
         [
@@ -71,6 +106,7 @@ process.loadEnvFile(resolve(__dirname, "../.env"));
     await page.getByText("Reset", { exact: true }).click();
     await page.getByText("Filters", { exact: true }).click();
     await page.waitForTimeout(900);
+    await page.getByRole("button", { name: "3D globe" }).click();
     for (const width of [1280, 1024, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 850 });
       await page.waitForTimeout(400);
