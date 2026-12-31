@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Globe } from "./Globe";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster";
@@ -37,7 +38,26 @@ function fit(map: L.Map) {
     { animate: false, padding: [4, 4] },
   );
 }
-export function Atlas({
+export function Atlas(props: {
+  rows: Row[];
+  select: (r: Row) => void;
+  large?: boolean;
+}) {
+  const [flat, setFlat] = useState(false);
+  return (
+    <div className="map-view">
+      {flat ? (
+        <FlatMap {...props} />
+      ) : (
+        <Globe {...props} countries={countries} />
+      )}
+      <button className="view-switch" onClick={() => setFlat(!flat)}>
+        {flat ? "3D globe" : "Flat map"}
+      </button>
+    </div>
+  );
+}
+function FlatMap({
   rows,
   select,
   large = false,

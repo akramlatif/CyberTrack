@@ -852,3 +852,99 @@ form select {
     overflow: visible;
   }
 }
+
+.map-view {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.view-switch,
+.globe-hint {
+  position: absolute;
+  left: 12px;
+  z-index: 1001;
+  background: #081727dc;
+  color: #bdefff;
+  font-size: 11px;
+}
+.view-switch {
+  top: 12px;
+}
+.globe-hint {
+  bottom: 6px;
+  padding: 3px;
+  pointer-events: none;
+}
+.cosmic {
+  overflow: hidden;
+  min-height: clamp(382px, 31vw, 620px);
+  background: radial-gradient(ellipse at center, #102f48, #050f20 75%);
+}
+.cosmic canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.cosmic canvas:active {
+  cursor: grabbing;
+}
+.cosmic button[aria-pressed="true"] {
+  border-color: #42d8fa;
+  color: #42d8fa;
+}
+.city-list {
+  position: absolute;
+  left: 12px;
+  top: 58px;
+  width: min(290px, calc(100% - 72px));
+  max-height: 65%;
+  overflow: auto;
+  background: #081727f5;
+  padding: 12px;
+  border: 1px solid #357291;
+  border-radius: 12px;
+  z-index: 1002;
+  font-size: 12px;
+}
+.city-list button:first-child {
+  float: right;
+}
+.city-list strong {
+  display: block;
+  padding: 8px 0;
+}
+.city-list button + button,
+.city-list strong + button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+  margin-top: 5px;
+}
+@media (max-width: 900px) {
+  .map-view .maptools {
+    left: auto;
+    right: 6px;
+    display: flex;
+    gap: 3px;
+  }
+  .map-view .maptools button {
+    padding: 5px;
+  }
+  .view-switch {
+    left: 5px;
+    top: 10px;
+    padding: 5px;
+  }
+  .globe-hint {
+    bottom: 18px;
+  }
+  .cosmic {
+    min-height: 344px;
+  }
+}
