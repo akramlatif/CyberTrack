@@ -53,7 +53,7 @@ The initial schema and temporal trigger live in db/. The seed uses random seed 7
 
 FastAPI serves interactive API documentation at http://127.0.0.1:8000/docs. POST /api/login accepts username and password as JSON. Use the returned token with the Bearer scheme. Sessions expire after two hours. The UI stores the token in session storage. For hot reload, run `npm.cmd --prefix web run dev` alongside the API.
 
-- Dashboard and map use the same filtered incident rows. The city marker color is the latest matching incident's severity. Clusters show totals. The route switch controls illustrative links. Map boundaries come from Natural Earth via world-atlas and TopoJSON.
+- Dashboard and map use the same filtered incident rows. The city marker color is the latest matching incident's severity. Clusters show totals. Drag the globe or use the arrow keys to rotate it. Select a glowing city to open matching incidents. Play starts automatic rotation. The route switch controls illustrative paths from origin to destination. Choose Flat map for clusters. Map boundaries come from Natural Earth via world-atlas and TopoJSON.
 - Security incidents supports CSV and browser Print / Save as PDF. New reports use a city from the lab list and an example address from 192.0.2.0/24, 198.51.100.0/24 or 203.0.113.0/24.
 - Analysts and administrators can edit status and notes, attach evidence and run benchmarks. Viewers have read access, including evidence downloads. Administrators can add accounts. Settings controls motion on the current browser.
 
