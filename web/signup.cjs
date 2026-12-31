@@ -37,7 +37,7 @@ const url = process.env.CYBERTRACK_TEST_URL || "http://127.0.0.1:8000/";
     assert.equal(await page.inputValue("[name=password]"), "");
     await page.fill("[name=password]", password);
     await page.locator("form .primary").click();
-    await page.locator(".leaflet-marker-icon").first().waitFor();
+    await page.locator(".cosmic canvas").first().waitFor();
     await page.setViewportSize({ width: 1366, height: 850 });
     assert.equal(
       await page.locator(".profile small").innerText(),
